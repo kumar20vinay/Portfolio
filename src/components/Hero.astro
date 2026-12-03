@@ -8,9 +8,9 @@ import { person, socials, workHighlights } from "../data/profile";
 const profileLinks = socials.filter((s) => s.name === "GitHub" || s.name === "LinkedIn");
 ---
 
-<section id="top" class="pt-14 pb-16 md:pt-20 md:pb-20">
+<section id="top" class="overflow-x-clip pt-10 pb-16 md:pt-20 md:pb-20">
   <div class={ui.container}>
-    <div class="grid items-center gap-10 md:grid-cols-[1fr_17rem] md:gap-16">
+    <div class="grid items-center gap-6 md:grid-cols-[1fr_17rem] md:gap-16">
       <div>
         <p class={ui.eyebrow}>Software Development Engineer at Amazon Prime Video, London</p>
         <h1 class="mt-3 text-5xl font-semibold tracking-tight md:text-6xl">{person.name}</h1>
@@ -40,13 +40,13 @@ const profileLinks = socials.filter((s) => s.name === "GitHub" || s.name === "Li
       </div>
 
       <!-- A soft glow in the photo's own backdrop colour, so its edges dissolve into the page -->
-      <div class="relative w-3/5 max-w-[19rem] md:w-full">
+      <div class="relative order-first mx-auto w-48 sm:w-56 md:order-none md:mx-0 md:w-full md:max-w-[19rem]">
         <div class="absolute -inset-[30%] bg-[radial-gradient(closest-side,#1f1d23_45%,transparent)]" aria-hidden="true"></div>
         <Image
           src={photo}
           alt="Portrait of Vinay Kumar"
           widths={[304, 608]}
-          sizes="(min-width: 768px) 19rem, 60vw"
+          sizes="(min-width: 768px) 19rem, 14rem"
           class="relative aspect-square w-full object-cover [mask-image:radial-gradient(closest-side,#000_55%,transparent)]"
           loading="eager"
           fetchpriority="high"
