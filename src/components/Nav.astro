@@ -1,0 +1,91 @@
+---
+import { ui } from "../styles/ui";
+import Icon from "./Icon.astro";
+import { socials } from "../data/profile";
+
+const links = [
+  { href: "#experience", label: "Experience" },
+  { href: "#projects", label: "Projects" },
+  { href: "#skills", label: "Skills" },
+  { href: "#about", label: "About" },
+  { href: "#contact", label: "Contact" },
+];
+const github = socials.find((s) => s.name === "GitHub")!;
+---
+
+<header class="sticky top-0 z-50 border-b border-line bg-bg/85 backdrop-blur-md">
+  <nav class={`${ui.container} flex h-16 items-center gap-6`} aria-label="Main">
+    <a href="#top" class="font-semibold tracking-tight">Vinay Kumar</a>
+
+    <ul
+      id="nav-links"
+      class="ml-auto hidden max-md:absolute max-md:inset-x-0 max-md:top-16 max-md:flex-col max-md:border-b max-md:border-line max-md:bg-bg max-md:px-5 max-md:py-3 md:flex md:gap-1 data-[open]:flex"
+    >
+      {
+        links.map((l) => (
+          <li>
+            <a
+              href={l.href}
+              class="block rounded-md px-3 py-2 text-[0.95rem] text-muted transition-colors hover:text-ink aria-[current]:text-ink"
+            >
+              {l.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="flex items-center gap-2 max-md:ml-auto">
+      <a href={github.href} target="_blank" rel="noopener noreferrer" class="grid size-10 place-items-center rounded-md text-muted transition-colors hover:text-ink" aria-label="GitHub profile">
+        <Icon name="github" class="size-5" />
+      </a>
+      <a href="#resume" class={`${ui.btnPrimary} !px-4 !py-2`}>Résumé</a>
+      <button
+        id="menu-toggle"
+        type="button"
+        class="grid size-10 place-items-center rounded-md text-muted hover:text-ink md:hidden"
+        aria-controls="nav-links"
+        aria-expanded="false"
+        aria-label="Open menu"
+      >
+        <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<script>
+  const menuBtn = document.getElementById("menu-toggle")!;
+  const list = document.getElementById("nav-links")!;
+  const setMenu = (open: boolean) => {
+    list.toggleAttribute("data-open", open);
+    menuBtn.setAttribute("aria-expanded", String(open));
+    menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  };
+  menuBtn.addEventListener("click", () => setMenu(!list.hasAttribute("data-open")));
+  list.addEventListener("click", (e) => {
+    if ((e.target as HTMLElement).closest("a")) setMenu(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") setMenu(false);
+  });
+
+  // Mark the link for the section currently on screen.
+  const navLinks = [...list.querySelectorAll<HTMLAnchorElement>("a[href^='#']")];
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        for (const a of navLinks) {
+          if (a.hash === `#${entry.target.id}`) a.setAttribute("aria-current", "true");
+          else a.removeAttribute("aria-current");
+        }
+      }
+    },
+    { rootMargin: "-45% 0px -50% 0px" },
+  );
+  for (const a of navLinks) {
+    const section = document.querySelector(a.hash);
+    if (section) observer.observe(section);
+  }
+</script>

@@ -1,0 +1,21 @@
+---
+import { ui } from "../styles/ui";
+
+interface Props {
+  id: string;
+  title: string;
+  /** One sentence that tells the visitor what the section shows. */
+  intro?: string;
+}
+const { id, title, intro } = Astro.props;
+---
+
+<section id={id} aria-labelledby={`${id}-title`} class="border-t border-line py-20 md:py-24">
+  <div class={ui.container}>
+    <header class="mb-10 max-w-2xl">
+      <h2 id={`${id}-title`} class="text-3xl font-semibold md:text-4xl">{title}</h2>
+      {intro && <p class="mt-3 text-lg text-muted">{intro}</p>}
+    </header>
+    <slot />
+  </div>
+</section>

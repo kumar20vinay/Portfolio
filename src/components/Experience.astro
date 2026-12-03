@@ -1,0 +1,50 @@
+---
+import Section from "./Section.astro";
+import { ui } from "../styles/ui";
+import { work } from "../data/profile";
+
+// Text wrapped in **double asterisks** in profile.ts is shown highlighted.
+const parts = (text: string) => text.split(/\*\*(.+?)\*\*/);
+---
+
+<Section id="experience" title="Experience">
+  {
+    work.map((job) => (
+      <article class={ui.card}>
+        <header class="flex flex-wrap items-start justify-between gap-4 border-b border-line p-6 md:p-8">
+          <div>
+            <h3 class="text-2xl font-semibold">{job.title}</h3>
+            <p class="mt-1 text-lg text-muted">
+              {job.org}
+              {job.location && <span>, {job.location}</span>}
+            </p>
+          </div>
+          <p class="rounded-md border border-line px-3 py-1 text-sm text-muted">{job.date}</p>
+        </header>
+
+        {job.points && (
+          <ul class="divide-y divide-line px-6 md:px-8">
+            {job.points.map((ep) => (
+              <li class="grid gap-2 py-6 md:grid-cols-[14rem_1fr] md:gap-10">
+                <div>
+                  <p class="font-semibold">{ep.title}</p>
+                  <p class="mt-0.5 text-sm text-accent">{ep.area}</p>
+                </div>
+                <p class="max-w-[68ch] leading-relaxed text-muted">
+                  {parts(ep.text).map((t, i) => (i % 2 ? <strong class="font-semibold text-ink">{t}</strong> : t))}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {job.stack && (
+          <footer class="flex flex-wrap items-center gap-2 border-t border-line px-6 py-4 md:px-8">
+            <span class="mr-1 text-sm text-muted">Tech used:</span>
+            {job.stack.map((t) => <span class={ui.chip}>{t}</span>)}
+          </footer>
+        )}
+      </article>
+    ))
+  }
+</Section>

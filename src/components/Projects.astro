@@ -1,0 +1,38 @@
+---
+import Section from "./Section.astro";
+import CaseStudy from "./CaseStudy.astro";
+import Icon from "./Icon.astro";
+import { ui } from "../styles/ui";
+import { projects, type Project } from "../data/profile";
+
+type Featured = Project & { caseStudy: NonNullable<Project["caseStudy"]> };
+const featured = projects.filter((p): p is Featured => Boolean(p.caseStudy));
+const others = projects.filter((p) => !p.caseStudy);
+---
+
+<Section id="projects" title="Projects" intro="Two case studies on how I design and build systems, followed by more of my work.">
+  <div class="space-y-10">
+    {featured.map((p) => <CaseStudy project={p} />)}
+  </div>
+
+  <h3 class="mt-16 text-2xl font-semibold">More projects</h3>
+  <ul class="mt-6 grid gap-5 md:grid-cols-3">
+    {
+      others.map((p) => (
+        <li class={`${ui.card} flex flex-col p-6 transition-colors duration-200 hover:border-muted/60`}>
+          <p class={ui.eyebrow}>{p.kind}</p>
+          <h4 class="mt-1 text-xl font-semibold">{p.name}</h4>
+          <p class="mt-2 flex-1 leading-relaxed text-muted">{p.description}</p>
+          <ul class="mt-4 flex flex-wrap gap-1.5" aria-label={`${p.name} tech stack`}>
+            {p.stack.map((t) => (
+              <li class={ui.chip}>{t}</li>
+            ))}
+          </ul>
+          <a href={p.repo} target="_blank" rel="noopener noreferrer" class={`${ui.link} mt-5 inline-flex items-center gap-2 self-start`}>
+            <Icon name="github" /> View {p.name} source
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</Section>

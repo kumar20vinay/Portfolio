@@ -1,0 +1,72 @@
+---
+import Icon from "./Icon.astro";
+import { ui } from "../styles/ui";
+import { person, contact, socials } from "../data/profile";
+
+const year = new Date().getFullYear();
+const links = [
+  { href: "#experience", label: "Experience" },
+  { href: "#projects", label: "Projects" },
+  { href: "#skills", label: "Skills" },
+  { href: "#about", label: "About" },
+  { href: "#resume", label: "Résumé" },
+  { href: "#contact", label: "Contact" },
+];
+const iconFor = { GitHub: "github", LinkedIn: "linkedin", X: "x", Instagram: "instagram" } as const;
+const heading = "text-sm font-medium text-ink";
+const item = "text-sm text-muted transition-colors hover:text-ink";
+---
+
+<footer class="border-t border-line bg-surface/40">
+  <div class={`${ui.container} grid grid-cols-2 gap-10 py-14 lg:grid-cols-[1.6fr_1fr_1fr]`}>
+    <div class="col-span-2 lg:col-span-1">
+      <p class="text-lg font-semibold">{person.name}</p>
+      <p class="mt-1 text-muted">{person.roles}, {contact.location}</p>
+      <a href={`mailto:${contact.email}`} class={`${ui.link} mt-4 inline-flex items-center gap-2`}>
+        <Icon name="mail" />
+        {contact.email}
+      </a>
+    </div>
+
+    <nav aria-label="Footer">
+      <p class={heading}>Navigate</p>
+      <ul class="mt-3 space-y-2">
+        {
+          links.map((l) => (
+            <li>
+              <a href={l.href} class={item}>
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div>
+      <p class={heading}>Connect</p>
+      <ul class="mt-3 space-y-2">
+        {
+          socials.map((s) => (
+            <li>
+              <a href={s.href} target="_blank" rel="noopener noreferrer" class={`${item} inline-flex items-center gap-2`}>
+                <Icon name={iconFor[s.name]} />
+                {s.name}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div class="border-t border-line">
+    <div class={`${ui.container} flex flex-wrap items-center justify-between gap-3 py-5 text-sm text-muted`}>
+      <p>© {year} {person.name}. Built with Astro and Tailwind CSS.</p>
+      <a href="#top" class="inline-flex items-center gap-1.5 transition-colors hover:text-ink">
+        Back to top
+        <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"></path></svg>
+      </a>
+    </div>
+  </div>
+</footer>

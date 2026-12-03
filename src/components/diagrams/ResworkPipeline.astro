@@ -1,0 +1,41 @@
+---
+// ResWork training and prediction pipelines, as ordered HTML steps.
+const pipelines = [
+  {
+    name: "Training",
+    steps: ["Labelled resume dataset", "Merge and balance categories", "Clean text (regex)", "TF-IDF features", "One-vs-rest random forest", "Saved model (pickle)"],
+  },
+  {
+    name: "Prediction",
+    steps: ["Resume PDF", "Extract text (Apache Tika)", "Clean text", "Same TF-IDF vectoriser", "Trained model", "Predicted job category"],
+  },
+];
+---
+
+<figure class="rounded-xl border border-line bg-bg p-5 md:p-6">
+  <div class="space-y-6">
+    {
+      pipelines.map((p) => (
+        <div>
+          <p class="text-sm font-medium text-accent">{p.name}</p>
+          <ol class="mt-3 flex flex-wrap items-center gap-y-3">
+            {p.steps.map((s, i) => (
+              <li class="flex items-center">
+                <span class:list={["rounded-lg border px-3 py-2 text-sm", i === p.steps.length - 1 ? "border-accent/60 bg-surface font-semibold" : "border-line bg-surface-2"]}>{s}</span>
+                {i < p.steps.length - 1 && (
+                  <svg class="mx-1.5 size-4 shrink-0 text-muted" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M2 8h11M9 4l4 4-4 4" />
+                  </svg>
+                )}
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))
+    }
+    <div class="rounded-lg border border-dashed border-line px-4 py-3 text-sm text-muted">
+      <span class="font-semibold text-ink">In parallel:</span> regex finds email and phone numbers, and a spaCy pattern matcher finds the candidate's name.
+    </div>
+  </div>
+  <figcaption class="mt-4 text-sm text-muted">The same cleaning and vectoriser are used for training and prediction, so new resumes are scored exactly like the training data.</figcaption>
+</figure>

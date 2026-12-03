@@ -1,0 +1,30 @@
+---
+import Section from "./Section.astro";
+import Icon from "./Icon.astro";
+import { ui } from "../styles/ui";
+import { resume } from "../data/profile";
+---
+
+<Section id="resume" title="Résumé" intro="A one-page summary of my experience, skills and education.">
+  <div class="flex flex-wrap gap-3">
+    <a href={resume.view} target="_blank" rel="noopener noreferrer" class={ui.btnPrimary}><Icon name="external" /> Open résumé (PDF)</a>
+    <button id="resume-toggle" type="button" class={ui.btnSecondary} aria-expanded="false" aria-controls="resume-preview">Preview here</button>
+  </div>
+  <!-- The embed loads only when asked for, so it doesn't slow down the page. -->
+  <div id="resume-preview" hidden class="mt-6">
+    <iframe data-src={resume.embed} title="Vinay Kumar's résumé" class="h-[80vh] max-h-[56rem] min-h-[32rem] w-full rounded-xl border border-line bg-white"></iframe>
+  </div>
+</Section>
+
+<script>
+  const toggle = document.getElementById("resume-toggle")!;
+  const preview = document.getElementById("resume-preview")!;
+  const frame = preview.querySelector("iframe")!;
+  toggle.addEventListener("click", () => {
+    const open = preview.hidden;
+    if (open && !frame.src) frame.src = frame.dataset.src!;
+    preview.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.textContent = open ? "Hide preview" : "Preview here";
+  });
+</script>

@@ -1,0 +1,149 @@
+---
+import { Code } from "astro:components";
+import { Image } from "astro:assets";
+import Icon from "./Icon.astro";
+import CodexeArchitecture from "./diagrams/CodexeArchitecture.astro";
+import ResworkPipeline from "./diagrams/ResworkPipeline.astro";
+import { ui } from "../styles/ui";
+import type { Project } from "../data/profile";
+
+interface Props {
+  project: Project & { caseStudy: NonNullable<Project["caseStudy"]> };
+}
+const { project } = Astro.props;
+const cs = project.caseStudy;
+const diagrams = { CodEXE: CodexeArchitecture, ResWork: ResworkPipeline } as const;
+const Diagram = diagrams[project.name as keyof typeof diagrams];
+const slug = project.name.toLowerCase();
+---
+
+<article class={`${ui.card} overflow-hidden`} aria-labelledby={`${slug}-title`}>
+  <!-- Summary -->
+  <header class="p-6 pb-0 md:p-10 md:pb-0">
+    <p class={ui.eyebrow}>{project.kind}</p>
+    <h3 id={`${slug}-title`} class="mt-2 text-3xl font-semibold md:text-4xl">{project.name}</h3>
+    <p class="mt-3 max-w-[62ch] text-lg text-muted">{cs.summary}</p>
+    <ul class="mt-5 flex flex-wrap gap-2" aria-label={`${project.name} tech stack`}>
+      {project.stack.map((t) => <li class={ui.chip}>{t}</li>)}
+    </ul>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <a href={project.repo} target="_blank" rel="noopener noreferrer" class={ui.btnSecondary}><Icon name="github" /> Source code</a>
+      {
+        project.live && (
+          <a href={project.live} target="_blank" rel="noopener noreferrer" class={ui.btnSecondary}>
+            <Icon name="external" /> Live demo
+          </a>
+        )
+      }
+    </div>
+  </header>
+
+  <!-- Quick overview: enough for a first-time visitor -->
+  <dl class="grid gap-4 p-6 md:grid-cols-3 md:p-10">
+    {
+      [
+        ["Problem", cs.brief.problem],
+        ["How it works", cs.brief.approach],
+        ["Result", cs.brief.result],
+      ].map(([label, text]) => (
+        <div class="rounded-lg border border-line bg-surface-2 p-5">
+          <dt class="text-sm font-medium text-accent">{label}</dt>
+          <dd class="mt-1.5 leading-relaxed">{text}</dd>
+        </div>
+      ))
+    }
+  </dl>
+
+  <!-- Full case study, collapsed by default -->
+  <details class="group border-t border-line">
+    <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-4 font-semibold transition-colors hover:bg-surface-2 md:px-10 [&::-webkit-details-marker]:hidden">
+      <span class="flex flex-wrap items-baseline gap-x-3">
+        <span class="group-open:hidden">Read the full case study</span><span class="hidden group-open:inline">Hide the full case study</span>
+        <span class="text-sm font-normal text-muted group-open:hidden">Architecture, challenges, code and results</span>
+      </span>
+      <svg class="size-5 shrink-0 text-muted transition-transform duration-200 group-open:rotate-180" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 8l5 5 5-5" /></svg>
+    </summary>
+  <div class="space-y-12 border-t border-line p-6 md:p-10">
+    <!-- Problem + role -->
+    <div class="grid gap-8 md:grid-cols-2">
+      <div>
+        <h4 class={ui.h3}>The problem</h4>
+        <p class="mt-2 leading-relaxed text-muted">{cs.problem}</p>
+      </div>
+      <div>
+        <h4 class={ui.h3}>My role</h4>
+        <p class="mt-2 leading-relaxed text-muted">{cs.role}</p>
+      </div>
+    </div>
+
+    <!-- Architecture -->
+    <div>
+      <h4 class={ui.h3}>Architecture</h4>
+      <p class="mt-2 mb-5 max-w-[75ch] leading-relaxed text-muted">{cs.architecture}</p>
+      {Diagram && <Diagram />}
+    </div>
+
+    <!-- Challenges -->
+    <div>
+      <h4 class={ui.h3}>Challenges and solutions</h4>
+      <ul class="mt-4 grid gap-4 md:grid-cols-2">
+        {
+          cs.challenges.map((c) => (
+            <li class="rounded-lg border border-line bg-surface-2 p-5">
+              <p class="font-semibold">{c.title}</p>
+              <p class="mt-1 text-[0.95rem] leading-relaxed text-muted">{c.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <!-- Code + screenshot -->
+    <div class:list={["grid gap-6", cs.screenshot && "lg:grid-cols-[1.4fr_1fr]"]}>
+      <figure class="min-w-0">
+        <h4 class={ui.h3}>From the code</h4>
+        <div class="mt-4 overflow-hidden rounded-lg border border-line text-[0.85rem] [&_pre]:overflow-x-auto [&_pre]:p-5">
+          <p class="border-b border-line bg-surface-2 px-5 py-2 font-mono text-xs text-muted">{cs.code.file}</p>
+          <Code code={cs.code.source} lang={cs.code.lang} theme="github-dark-dimmed" />
+        </div>
+      </figure>
+      {
+        cs.screenshot && (
+          <figure>
+            <h4 class={ui.h3}>Screenshot</h4>
+            <Image src={cs.screenshot.image} alt={cs.screenshot.alt} widths={[480, 960]} sizes="(min-width: 1024px) 26rem, 100vw" class="mt-4 w-full rounded-lg border border-line" />
+            <figcaption class="mt-2 text-sm text-muted">{cs.screenshot.caption}</figcaption>
+          </figure>
+        )
+      }
+    </div>
+
+    <!-- Results + next -->
+    <div class="grid gap-8 md:grid-cols-2">
+      <div>
+        <h4 class={ui.h3}>Results</h4>
+        <ul class="mt-3 space-y-2">
+          {
+            cs.results.map((r) => (
+              <li class="flex gap-3 leading-relaxed">
+                <svg class="mt-1.5 size-4 shrink-0 text-accent" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <path d="M3 8.5l3 3 7-7" />
+                </svg>
+                <span>{r}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      {
+        cs.next && (
+          <div>
+            <h4 class={ui.h3}>What I would do next</h4>
+            <p class="mt-3 leading-relaxed text-muted">{cs.next}</p>
+          </div>
+        )
+      }
+    </div>
+  </div>
+  </details>
+</article>

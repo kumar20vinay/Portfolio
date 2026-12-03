@@ -1,0 +1,72 @@
+---
+import { Image } from "astro:assets";
+import photo from "../assets/vinay-headshot.png";
+import Icon from "./Icon.astro";
+import { ui } from "../styles/ui";
+import { person, socials, workHighlights } from "../data/profile";
+
+const profileLinks = socials.filter((s) => s.name === "GitHub" || s.name === "LinkedIn");
+---
+
+<section id="top" class="pt-14 pb-16 md:pt-20 md:pb-20">
+  <div class={ui.container}>
+    <div class="grid items-center gap-10 md:grid-cols-[1fr_17rem] md:gap-16">
+      <div>
+        <p class={ui.eyebrow}>Software Development Engineer at Amazon Prime Video, London</p>
+        <h1 class="mt-3 text-5xl font-semibold tracking-tight md:text-6xl">{person.name}</h1>
+        <p class="mt-5 max-w-[54ch] text-lg leading-relaxed text-muted md:text-xl">{person.intro}</p>
+
+        <ul class="mt-6 flex flex-wrap gap-2" aria-label="Key strengths">
+          {person.strengths.map((s) => <li class={ui.chip}>{s}</li>)}
+        </ul>
+
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a href="#resume" class={ui.btnPrimary}>View résumé</a>
+          <a href="#projects" class={ui.btnSecondary}>Explore projects</a>
+          <a href="#contact" class={ui.btnSecondary}>Contact me</a>
+        </div>
+        <ul class="mt-6 flex gap-4">
+          {
+            profileLinks.map((s) => (
+              <li>
+                <a href={s.href} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-ink">
+                  <Icon name={s.name === "GitHub" ? "github" : "linkedin"} />
+                  {s.name}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <!-- A soft glow in the photo's own backdrop colour, so its edges dissolve into the page -->
+      <div class="relative w-3/5 max-w-[19rem] md:w-full">
+        <div class="absolute -inset-[30%] bg-[radial-gradient(closest-side,#1f1d23_45%,transparent)]" aria-hidden="true"></div>
+        <Image
+          src={photo}
+          alt="Portrait of Vinay Kumar"
+          widths={[304, 608]}
+          sizes="(min-width: 768px) 19rem, 60vw"
+          class="relative aspect-square w-full object-cover [mask-image:radial-gradient(closest-side,#000_55%,transparent)]"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+    </div>
+
+    <!-- Impact, visible on first screen -->
+    <div class={`${ui.card} mt-14`}>
+      <h2 class="border-b border-line px-6 py-3 text-sm font-medium text-muted">Impact at Amazon Prime Video</h2>
+      <dl class="grid grid-cols-2 lg:grid-cols-4">
+        {
+          workHighlights.map((h, i) => (
+            <div class:list={["flex flex-col-reverse justify-end border-line px-6 py-5", i % 2 === 0 && "border-r", i < 2 && "max-lg:border-b", i === 1 && "lg:border-r"]}>
+              <dt class="mt-1 text-sm leading-snug text-muted">{h.label}</dt>
+              <dd class="text-2xl font-semibold text-accent md:text-3xl">{h.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+</section>

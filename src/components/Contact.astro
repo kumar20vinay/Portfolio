@@ -1,0 +1,139 @@
+---
+import Section from "./Section.astro";
+import Icon from "./Icon.astro";
+import { ui } from "../styles/ui";
+import { contact, emailjs, socials } from "../data/profile";
+
+const field =
+  "mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3.5 py-2.5 text-ink placeholder:text-muted/70 transition-colors focus:border-accent focus:outline-none user-invalid:border-red-400";
+const iconFor = { GitHub: "github", LinkedIn: "linkedin", X: "x", Instagram: "instagram" } as const;
+---
+
+<Section id="contact" title="Contact" intro="Hiring, collaborating or just want to talk engineering? I usually reply within a couple of days.">
+  <div class="grid gap-6 lg:grid-cols-[1fr_1.25fr]">
+    <div class={`${ui.card} p-6 md:p-8`}>
+      <p class="text-sm text-muted">Email</p>
+      <div class="mt-1 flex flex-wrap items-center gap-3">
+        <a href={`mailto:${contact.email}`} class="text-lg font-semibold break-all hover:text-accent">{contact.email}</a>
+        <button id="copy-email" type="button" data-email={contact.email} class="inline-flex items-center gap-1.5 rounded-md border border-line px-2.5 py-1 text-sm text-muted transition-colors hover:border-muted hover:text-ink">
+          <Icon name="copy" class="size-3.5" /><span>Copy</span>
+        </button>
+      </div>
+
+      <dl class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
+        <div>
+          <dt class="text-sm text-muted">Phone</dt>
+          <dd class="mt-1 font-semibold"><a href={contact.phone.href} class="hover:text-accent">{contact.phone.display}</a></dd>
+        </div>
+        <div>
+          <dt class="text-sm text-muted">Location</dt>
+          <dd class="mt-1 font-semibold">{contact.location}</dd>
+        </div>
+      </dl>
+
+      <ul class="mt-8 flex flex-wrap gap-2 border-t border-line pt-6">
+        {
+          socials.map((s) => (
+            <li>
+              <a href={s.href} target="_blank" rel="noopener noreferrer" class={`${ui.btnSecondary} !px-3.5 !py-2`}>
+                <Icon name={iconFor[s.name]} /> {s.name}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <form
+      id="contact-form"
+      class={`${ui.card} grid gap-5 p-6 md:p-8`}
+      novalidate
+      data-public-key={emailjs.publicKey}
+      data-service-id={emailjs.serviceId}
+      data-template-id={emailjs.templateId}
+    >
+      <div class="grid gap-5 sm:grid-cols-2">
+        <label class="block">
+          <span class="text-sm font-medium">Full name</span>
+          <input class={field} type="text" name="from_name" autocomplete="name" required maxlength="100" />
+        </label>
+        <label class="block">
+          <span class="text-sm font-medium">Email</span>
+          <input class={field} type="email" name="email_id" autocomplete="email" required maxlength="200" />
+        </label>
+      </div>
+      <label class="block">
+        <span class="text-sm font-medium">Message</span>
+        <textarea class={`${field} min-h-36 resize-y`} name="message" rows="5" required minlength="10" maxlength="5000"></textarea>
+      </label>
+      <div class="flex flex-wrap items-center gap-4">
+        <button type="submit" class={`${ui.btnPrimary} disabled:cursor-wait disabled:opacity-60`}>
+          <Icon name="mail" /> Send message
+        </button>
+        <p id="form-status" role="status" aria-live="polite" class="text-[0.95rem]"></p>
+      </div>
+    </form>
+  </div>
+</Section>
+
+<script>
+  // Copy email to clipboard with a short confirmation.
+  const copyBtn = document.getElementById("copy-email")!;
+  copyBtn.addEventListener("click", async () => {
+    const label = copyBtn.querySelector("span")!;
+    try {
+      await navigator.clipboard.writeText(copyBtn.dataset.email!);
+      label.textContent = "Copied";
+    } catch {
+      label.textContent = "Copy failed";
+    }
+    setTimeout(() => (label.textContent = "Copy"), 2000);
+  });
+
+  const form = document.getElementById("contact-form") as HTMLFormElement;
+  const status = document.getElementById("form-status")!;
+  const button = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
+
+  const show = (text: string, tone: "ok" | "error" | "busy") => {
+    status.textContent = text;
+    status.className = `text-[0.95rem] ${tone === "ok" ? "text-emerald-400" : tone === "error" ? "text-red-400" : "text-muted"}`;
+  };
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      show("Fill in your name, a valid email and a message of at least 10 characters.", "error");
+      return;
+    }
+
+    const data = new FormData(form);
+    const { publicKey, serviceId, templateId } = form.dataset;
+    button.disabled = true;
+    show("Sending…", "busy");
+
+    try {
+      const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          service_id: serviceId,
+          template_id: templateId,
+          user_id: publicKey,
+          template_params: {
+            from_name: String(data.get("from_name")).trim(),
+            email_id: String(data.get("email_id")).trim(),
+            message: String(data.get("message")).trim(),
+          },
+        }),
+      });
+      if (!res.ok) throw new Error(await res.text());
+      form.reset();
+      show("Message sent. I'll get back to you soon.", "ok");
+    } catch {
+      show("Message not sent. Check your connection and try again, or email me directly.", "error");
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>
